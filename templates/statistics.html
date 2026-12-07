@@ -1,0 +1,61 @@
+{% extends "template.html" %}
+{% block content %}
+<h1>Statistics</h1>
+
+<h2 class="h4 mt-4">ClinVar variants by clinical significance</h2>
+<p class="text-muted">Share of all ClinVar variants in the database by their clinical classification, from benign to pathogenic.</p>
+<div id="clinvar_chart" style="width: 100%; height: 400px;"></div>
+
+<h2 class="h4 mt-5">ClinVar variants per gene</h2>
+<p class="text-muted">Number of ClinVar variants recorded for each human gene.</p>
+<div id="gene_chart" style="width: 100%; height: 400px;"></div>
+
+<h2 class="h4 mt-5">DGIdb drug interactions: approved vs. not approved</h2>
+<p class="text-muted">How many of the drugs that target our genes are approved for clinical use.</p>
+<div id="dgidb_chart" style="width: 100%; height: 400px;"></div>
+
+<script src="https://www.gstatic.com/charts/loader.js"></script>
+<script>
+	google.charts.load('current', {packages: ['corechart']});
+	google.charts.setOnLoadCallback(drawChart);
+
+	function drawChart() {
+		var data = google.visualization.arrayToDataTable([
+			['Clinical significance', 'Variants'],
+			{% for row in clinvar_stats %}
+			['{{ row[0] }}', {{ row[1] }}],
+			{% endfor %}
+		]);
+
+		var options = {
+			pieHole: 0.4,
+			colors: ['#8e4a5c', '#b5657a', '#d08a9c', '#e3b3c0', '#bbbbbb', '#888888']
+		};
+
+		var chart = new google.visualization.PieChart(document.getElementById('clinvar_chart'));
+		chart.draw(data, options);
+
+		var data2 = google.visualization.arrayToDataTable([
+      		['Gene', 'Variants'],
+      		{% for row in gene_stats %}
+      		['{{ row[0] }}', {{ row[1] }}],
+      		{% endfor %}
+    	]);
+
+    	var options2 = {legend: 'none', colors: ['#8e4a5c']};
+    	var chart2 = new google.visualization.ColumnChart(document.getElementById('gene_chart'));
+    	chart2.draw(data2, options2);
+
+		var data3 = google.visualization.arrayToDataTable([
+			['Status', 'Interactions'],
+			{% for row in dgidb_stats %}
+			['{{row[0]}}', {{row[1]}}],
+			{% endfor %}
+		]);
+
+		var options3 = {pieHole:0.4, colors: ['#bbbbbb', '#8e4a5c']};
+		var chart3 = new google.visualization.PieChart(document.getElementById('dgidb_chart'));		
+		chart3.draw(data3, options3);
+	}
+</script>
+{% endblock %}
