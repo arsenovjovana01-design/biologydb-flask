@@ -1,0 +1,30 @@
+{% extends "template.html" %}
+
+{% block content %}
+{% if q %}
+    <h1>Results for "{{q}}"</h1>
+{% else %}
+    <h1>All genes</h1>
+{% endif %}
+
+{% if rows|length == 0 %}
+    <p class="text-muted">No genes found for "{{ q }}". Try another name.</p>
+{% else %}
+    <p>{{rows|length}} genes found.</p>
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Gene name</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for row in rows %}
+            <tr>
+                <td><a href="{{ url_for('gene_by_name', gene_name=row[1]) }}">{{ row[1] }}</a></td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+{% endif %}
+
+{% endblock %}            
