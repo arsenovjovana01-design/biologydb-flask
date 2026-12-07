@@ -1,0 +1,7 @@
+db.yaml
+__pycache__/
+*.txt
+*.gz
+*.tsv
+*.sql
+.vscode/
