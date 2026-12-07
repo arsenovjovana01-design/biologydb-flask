@@ -1,0 +1,50 @@
+{% extends "template.html" %}
+
+{% block content %}
+    <h1>Welcome to BiologyDB</h1>
+    <p>Explore genes from several species, 
+        their proteins, mutations, linked diseases and treatments. 
+        For human genes, you'll also find ClinVar variants and DGIdb drug interactions.</p>
+
+        <div class="row text-center mt-3">
+            <div class="col"><div class="card p-3"><h3>{{anzahl}}</h3>genes</div></div>
+            <div class="col"><div class="card p-3"><h3>{{ n_diseases }}</h3>diseases</div></div>
+            <div class="col"><div class="card p-3"><h3>{{ n_mutations }}</h3>mutations</div></div>
+            <div class="col"><div class="card p-3"><h3>{{ n_clinvar }}</h3>ClinVar variants</div></div>
+            <div class="col"><div class="card p-3"><h3>{{ n_dgidb }}</h3>drug interactions</div></div>
+        </div>
+
+        <div class="row mt-5">
+            <div class="col-md-6">
+                <h4>Search genes</h4>
+                <form action="/genes" method="get">
+                    <input type="text" name="q" id="gene-search" class="form-control" placeholder="e.g. BRCA1">
+                    <button type="submit" class="btn btn-primary mt-3">Search</button>
+                </form>
+                <p class="small">Examples:
+                    <a href="#" onclick="document.getElementById('gene-search').value='BRCA1'; return false;">BRCA1</a>,
+                    <a href="#" onclick="document.getElementById('gene-search').value='TP53'; return false;">TP53</a>
+                </p>
+            </div>
+
+            <div class="col-md-6">
+                <h4>Search diseases</h4>
+                <form action="/diseases" method="get">
+                    <input type="text" name="q" id="disease-search" class="form-control" placeholder="e.g. breast cancer">
+                    <button type="submit" class="btn btn-primary mt-3">Search</button>
+                </form>
+                <p class="small">Examples:
+                    <a href="#" onclick="document.getElementById('disease-search').value='Breast cancer'; return false;">Breast cancer</a>,
+                    <a href="#" onclick="document.getElementById('disease-search').value='Leukemia'; return false;">Leukemia</a>
+                </p>
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <h4>Browse</h4>
+            <p class="text-muted">Not sure what to search? Browse the whole database or look at the statistics.</p>
+            <a href="{{ url_for('genes') }}" class="btn btn-outline-primary me-2">All genes</a>
+            <a href="{{ url_for('diseases') }}" class="btn btn-outline-primary me-2">All diseases</a>
+            <a href="{{ url_for('statistics') }}" class="btn btn-outline-primary">Statistics</a>
+        </div>
+{% endblock %}
