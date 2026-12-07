@@ -1,0 +1,19 @@
+{% extends "template.html" %}
+{% block content %}
+<div style="max-width: 800px;">
+  <h1>About BiologyDB</h1>
+  <p class="text-muted">A student project about genes, mutations and diseases.</p>
+
+  <h4 class="mt-4">About</h4>
+  <p>BiologyDB is a small web database about genes, their mutations and the diseases they are linked to. It was built as the final project for the course Databases – Full Stack Development at FHNW School of Life Sciences.</p>
+
+  <h4 class="mt-4">Data sources</h4>
+  <p>The core data (genes, species, proteins, mutations, diseases and treatments) was collected and organised by me in a MySQL database. For human genes, the database also contains clinical variants from <a href="https://www.ncbi.nlm.nih.gov/clinvar/" target="_blank">ClinVar</a> (NCBI) and drug–gene interactions from <a href="https://www.dgidb.org/" target="_blank">DGIdb</a>.</p>
+
+  <h4 class="mt-4">Technology</h4>
+  <p>Python Flask, MySQL, JavaScript, Bootstrap and Google Charts.</p>
+
+  <h4 class="mt-4">Contact</h4>
+  <p>Jovana Arsenov · FHNW School of Life Sciences<br>Supervisor: Prof. Abdullah Kahraman</p>
+</div>
+{% endblock %}

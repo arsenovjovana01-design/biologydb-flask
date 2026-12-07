@@ -1,0 +1,23 @@
+{% extends "template.html" %}
+{% block content %}
+    <div style="max-width: 800px;">
+  <h1>Help</h1>
+  <p class="text-muted">How to use BiologyDB.</p>
+
+  <h4 class="mt-4">Searching</h4>
+  <p>Type a gene name (e.g. BRCA1) or a disease name (e.g. breast cancer) on the home page and click Search. Partial names also work.</p>
+
+  <h4 class="mt-4">Browsing</h4>
+  <p>Use "All genes" or "All diseases" to see the whole list. Click a name to open its detail page.</p>
+
+  <h4 class="mt-4">Detail pages</h4>
+  <p>A gene page shows its proteins, species, linked diseases, ClinVar variants and drug interactions. A disease page shows the related mutations, genes and treatments.</p>
+
+  <h4 class="mt-4">Statistics</h4>
+  <p>The Statistics page shows charts of ClinVar variants and DGIdb drug interactions.</p>
+
+  <h4 class="mt-4">Direct URLs</h4>
+  <p>You can open a page directly by name: <code>/gene/BRCA1</code> or <code>/diseases/Breast cancer</code>.</p>
+</div>
+
+{% endblock %}
