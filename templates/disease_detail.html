@@ -1,0 +1,36 @@
+{% extends "template.html" %}
+
+{% block content %}
+	<h1>{{ disease[1] }}</h1>
+	<p>{{ disease[2] }}</p>
+
+<h2 class="mt-4">Mutations</h2>
+<table class="table table-striped">
+  <thead>
+    <tr><th>Gene</th><th>Type</th><th>Position</th><th>Effect</th></tr>
+  </thead>
+  <tbody>
+  {% for m in mutations %}
+   <tr>
+  <td><a href="{{ url_for('gene_detail', gene_id=m[4]) }}">{{ m[0] }}</a></td>
+  <td>{{ m[1] }}</td>
+  <td>{{ m[2] }}</td>
+  <td>{{ m[3] }}</td>
+</tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h2 class="mt-4">Treatments for this disease</h2>
+<table class="table table-striped">
+  <thead>
+    <tr><th>Treatment</th><th>Type</th></tr>
+  </thead>
+  <tbody>
+  {% for t in treatments %}
+    <tr><td>{{ t[0] }}</td><td>{{ t[1] }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+{% endblock %}

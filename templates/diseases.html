@@ -1,0 +1,32 @@
+{% extends "template.html" %}
+
+{% block content %}
+{% if q %}
+    <h1>Results for "{{q}}"</h1>
+{% else %}
+    <h1>All diseases</h1>
+{% endif %}
+
+{% if rows|length == 0 %}
+    <p class="text-muted">No diseases found for "{{ q }}". Try another name.</p>
+{% else %}
+    <p>{{rows|length}} diseases found.</p>
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Description</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for row in rows %}
+            <tr>
+                <td><a href="{{ url_for('disease_by_name', disease_name=row[1]) }}">{{ row[1] }}</a></td>
+                <td>{{ row[2] }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+{% endif %}
+
+{% endblock %}
