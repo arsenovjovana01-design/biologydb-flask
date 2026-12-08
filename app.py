@@ -151,7 +151,7 @@ def statistics():
     return render_template("statistics.html", clinvar_stats=clinvar_stats, gene_stats=gene_stats, dgidb_stats=dgidb_stats)
 
 @app.route("/gene/<gene_symbol>")
-def gene_by_name(gene_symbol):
+def gene_by_symbol(gene_symbol):
     cursor = mysql.connect().cursor()
     cursor.execute("SELECT gene_ID FROM genes WHERE gene_symbol = %s", (gene_symbol,))
     result = cursor.fetchone()
