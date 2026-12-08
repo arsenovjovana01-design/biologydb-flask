@@ -10,21 +10,25 @@
 {% if rows|length == 0 %}
     <p class="text-muted">No genes found for "{{ q }}". Try another name.</p>
 {% else %}
-    <p>{{rows|length}} genes found.</p>
+    {% if rows|length == 100 %}
+        <p>Showing the first 100 genes. Use the search to narrow down.</p>
+    {% else %}
+        <p>{{rows|length}} genes found.</p>
+    {% endif %}
     <table class="table table-striped">
         <thead>
             <tr>
-                <th>Gene name</th>
+                <th>Gene symbol</th>
             </tr>
         </thead>
         <tbody>
         {% for row in rows %}
             <tr>
-                <td><a href="{{ url_for('gene_by_name', gene_name=row[1]) }}">{{ row[1] }}</a></td>
+                <td><a href="{{ url_for('gene_by_symbol', gene_symbol=row[1]) }}">{{ row[1] }}</a></td>
             </tr>
         {% endfor %}
         </tbody>
     </table>
 {% endif %}
 
-{% endblock %}            
+{% endblock %}           

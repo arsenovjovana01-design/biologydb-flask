@@ -24,19 +24,16 @@ def home():
     cursor.execute("SELECT COUNT(*) FROM mutations")
     n_mutations = cursor.fetchone()[0]
 
-    cursor.execute("SELECT COUNT(*) FROM clinvar_variants")
-    n_clinvar = cursor.fetchone()[0]
-
     cursor.execute("SELECT COUNT(*) FROM dgidb_interactions")
     n_dgidb = cursor.fetchone()[0]
 
-    return render_template("home.html", anzahl=anzahl, n_diseases=n_diseases, n_mutations=n_mutations, n_clinvar=n_clinvar, n_dgidb=n_dgidb)
+    return render_template("home.html", anzahl=anzahl, n_diseases=n_diseases, n_mutations=n_mutations, n_dgidb=n_dgidb)
 
 @app.route("/genes")
 def genes():
     q = request.args.get("q", "")
     cursor = mysql.connect().cursor()
-    cursor.execute("SELECT * FROM genes WHERE gene_name LIKE %s", ("%" + q + "%",))
+    cursor.execute("SELECT * FROM genes WHERE gene_symbol LIKE %s ORDER BY gene_symbol LIMIT 100", ("%" + q + "%",))
     rows = cursor.fetchall()
     return render_template("genes.html", q=q, rows=rows)
 
@@ -153,10 +150,10 @@ def statistics():
     dgidb_stats = cursor.fetchall()
     return render_template("statistics.html", clinvar_stats=clinvar_stats, gene_stats=gene_stats, dgidb_stats=dgidb_stats)
 
-@app.route("/gene/<gene_name>")
-def gene_by_name(gene_name):
+@app.route("/gene/<gene_symbol>")
+def gene_by_name(gene_symbol):
     cursor = mysql.connect().cursor()
-    cursor.execute("SELECT gene_ID FROM genes WHERE gene_name = %s", (gene_name,))
+    cursor.execute("SELECT gene_ID FROM genes WHERE gene_symbol = %s", (gene_symbol,))
     result = cursor.fetchone()
     if result is None:
         abort(404)
