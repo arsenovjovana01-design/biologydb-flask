@@ -2,7 +2,10 @@
 
 {% block content %}
 	<h1>{{ disease[1] }}</h1>
+
+  {% if disease[2] %}
 	<p>{{ disease[2] }}</p>
+  {% endif %}
 
 <h2 class="mt-4">Mutations</h2>
 <table class="table table-striped">
