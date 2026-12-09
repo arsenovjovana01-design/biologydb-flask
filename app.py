@@ -18,7 +18,7 @@ def home():
     cursor.execute("SELECT COUNT(*) FROM genes")
     anzahl = cursor.fetchone()[0]
 
-    cursor.execute("SELECT COUNT(*) FROM diseases ")
+    cursor.execute("SELECT COUNT(*) FROM diseases")
     n_diseases = cursor.fetchone()[0]
 
     cursor.execute("SELECT COUNT(*) FROM mutations")
@@ -41,6 +41,9 @@ def genes():
 def gene_detail(gene_id):
     cursor = mysql.connect().cursor()
 
+    page = request.args.get("page", 1, type=int)
+    offset = (page - 1) * 20
+
     cursor.execute("SELECT * FROM genes WHERE gene_ID = %s", (gene_id,))
     gene = cursor.fetchone()
 
@@ -57,21 +60,43 @@ def gene_detail(gene_id):
     """, (gene_id,))
     diseases = cursor.fetchall()
 
-    cursor.execute("SELECT mutation_name, effect, mutation_ID FROM mutations WHERE gene_ID = %s LIMIT 20", (gene_id,))
+    cursor.execute("""
+        SELECT COUNT(DISTINCT md.disease_ID)
+        FROM mutations m
+        JOIN mutation_diseases md ON m.mutation_ID = md.mutation_ID
+        WHERE m.gene_ID = %s
+    """, (gene_id,))
+    n_diseases = cursor.fetchone()[0]
+
+    cursor.execute("SELECT COUNT(*) FROM mutations WHERE gene_ID = %s", (gene_id,))
+    n_mutations = cursor.fetchone()[0]
+    pages = (n_mutations + 19) // 20
+
+    cursor.execute("""
+        SELECT mutation_name, effect, mutation_ID
+        FROM mutations
+        WHERE gene_ID = %s
+        ORDER BY mutation_ID
+        LIMIT 20 OFFSET %s
+    """, (gene_id, offset))
     clinvar = cursor.fetchall()
 
     cursor.execute("""
         SELECT drug_name, interaction_type, interaction_score, approved
-        FROM dgidb_interactions WHERE Gene_ID = %s
+        FROM dgidb_interactions WHERE gene_ID = %s
         ORDER BY interaction_score DESC
+        LIMIT 20
     """, (gene_id,))
     drugs = cursor.fetchall()
+
+    cursor.execute("SELECT COUNT(*) FROM dgidb_interactions WHERE gene_ID = %s", (gene_id,))
+    n_drugs = cursor.fetchone()[0]
 
     cursor.execute("""
         SELECT effect, COUNT(*)
         FROM mutations
-        WHERE gene_id = %s
-          AND effect IN ('Pathogenic', 'Likely pathogenic',
+        WHERE gene_ID = %s
+        AND effect IN ('Pathogenic', 'Likely pathogenic',
               'Uncertain significance', 'Likely benign', 'Benign',
               'Conflicting classifications of pathogenicity')
         GROUP BY effect
@@ -80,7 +105,10 @@ def gene_detail(gene_id):
     gene_clinvar_stats = cursor.fetchall()
 
     return render_template("gene_detail.html", gene=gene, proteins=proteins,
-                            diseases=diseases, clinvar=clinvar, drugs=drugs, gene_clinvar_stats = gene_clinvar_stats)
+                           diseases=diseases, clinvar=clinvar, drugs=drugs,
+                           gene_clinvar_stats=gene_clinvar_stats,
+                           page=page, pages=pages, n_mutations=n_mutations,
+                           n_diseases=n_diseases, n_drugs=n_drugs)
 
 @app.route("/diseases")
 def diseases():
@@ -88,19 +116,21 @@ def diseases():
     cursor = mysql.connect().cursor()
     cursor.execute("SELECT * FROM diseases WHERE disease_name LIKE %s ORDER BY disease_name LIMIT 100", ("%" + q + "%",))
     rows = cursor.fetchall()
-    return render_template("diseases.html", q=q, rows=rows)   
+    return render_template("diseases.html", q=q, rows=rows)
 
-@app.route("/disease/<int:disease_id>")  
+@app.route("/disease/<int:disease_id>")
 def disease_detail(disease_id):
     cursor = mysql.connect().cursor()
     cursor.execute("SELECT * FROM diseases WHERE disease_ID = %s", (disease_id,))
     disease = cursor.fetchone()
+
     cursor.execute("""
         SELECT g.gene_symbol, m.mutation_type, m.position, m.effect, g.gene_ID
         FROM mutation_diseases md
         JOIN mutations m ON md.mutation_ID = m.mutation_ID
         JOIN genes g ON m.gene_ID = g.gene_ID
         WHERE md.disease_ID = %s
+        LIMIT 100
         """, (disease_id,))
     mutations = cursor.fetchall()
 
@@ -108,7 +138,7 @@ def disease_detail(disease_id):
         SELECT t.treatment_name, t.treatment_type
         FROM disease_treatments dt
         JOIN treatments t ON dt.treatment_ID = t.treatment_ID
-        WHERE dt.disease_ID = %s 
+        WHERE dt.disease_ID = %s
         """, (disease_id,))
     treatments = cursor.fetchall()
     return render_template("disease_detail.html", disease=disease, mutations=mutations, treatments=treatments)

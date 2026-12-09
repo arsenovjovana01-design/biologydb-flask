@@ -18,13 +18,19 @@
 	</table>
 
 	<h2 class="mt-4">Associated diseases</h2>
+	{% if n_diseases > 20 %}
+    <p class="text-muted">Showing the first 20 of {{ n_diseases }} diseases.</p>
+	{% else %}
+    <p class="text-muted">{{ n_diseases }} diseases.</p>
+	{% endif %}
 	<ul>
 	{% for d in diseases %}
 		<li><a href="{{ url_for('disease_detail', disease_id=d[0]) }}">{{ d[1] }}</a></li>
 	{% endfor %}
 	</ul>
 
-	<h2 class="mt-4">ClinVar variants</h2>
+	<h2 class="mt-4" id="mutations">ClinVar variants</h2>
+	<p class="text-muted">{{ n_mutations }} variants in ClinVar, page {{ page }} of {{ pages }}.</p>
 	<table class="table table-striped">
 		<thead><tr><th>Variant</th><th>Clinical significance</th></tr></thead>
 		<tbody>
@@ -33,13 +39,27 @@
 		{% endfor %}
 		</tbody>
 	</table>
+	<p>
+ 	{% if page > 1 %}
+    <a href="?page={{ page - 1 }}#mutations">‹ Previous</a>
+  	{% endif %}
+  	&nbsp; Page {{ page }} of {{ pages }} &nbsp;
+  	{% if page < pages %}
+    <a href="?page={{ page + 1 }}#mutations">Next ›</a>
+  	{% endif %}
+	</p>
 
 	<h2 class="mt-4">Drug interactions (DGIdb)</h2>
+	{% if n_drugs > 20 %}
+    <p class="text-muted">Showing the top 20 of {{ n_drugs }} drug interactions (highest score first).</p>
+	{% else %}
+    <p class="text-muted">{{ n_drugs }} drug interactions.</p>
+	{% endif %}
 	<table class="table table-striped">
 		<thead><tr><th>Drug</th><th>Interaction</th><th>Score</th><th>Approved</th></tr></thead>
 		<tbody>
 		{% for x in drugs %}
-			<tr><td><a href="https://dgidb.org/drugs/{{ x[4] }}" target="_blank">{{ x[0] }}</a></td><td>{{ x[1] }}</td><td>{{ x[2] }}</td><td>{{ "Yes" if x[3] else "No" }}</td></tr>
+			<tr><td><a href="https://dgidb.org/results?searchType=drug&searchTerms={{ x[0]|urlencode }}" target="_blank">{{ x[0] }}</a></td><td>{{ x[1] or '–' }}</td><td>{{ x[2]|round(2) }}</td><td>{{ "Yes" if x[3] else "No" }}</td></tr>
 		{% endfor %}
 		</tbody>
 	</table>
