@@ -9,20 +9,10 @@
 
 	<h2 class="mt-4">Protein</h2>
 	<table class="table table-striped">
-		<thead><tr><th>Protein</th><th>Function</th></tr></thead>
+		<thead><tr><th>UniProt ID</th><th>Protein</th><th>Function</th></tr></thead>
 		<tbody>
 		{% for p in proteins %}
-			<tr><td>{{ p[0] }}</td><td>{{ p[1] }}</td></tr>
-		{% endfor %}
-		</tbody>
-	</table>
-
-	<h2 class="mt-4">Species</h2>
-	<table class="table table-striped">
-		<thead><tr><th>Species</th><th>Scientific name</th></tr></thead>
-		<tbody>
-		{% for s in species %}
-			<tr><td>{{ s[0] }}</td><td><i>{{ s[1] }}</i></td></tr>
+			<tr><td><a href="https://www.uniprot.org/uniprotkb/{{ p[0] }}/entry" target="_blank">{{ p[0] }}</a></td><td>{{ p[1] }}</td><td>{{ p[2] | truncate(300) }}</td></tr>
 		{% endfor %}
 		</tbody>
 	</table>

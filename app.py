@@ -44,16 +44,8 @@ def gene_detail(gene_id):
     cursor.execute("SELECT * FROM genes WHERE gene_ID = %s", (gene_id,))
     gene = cursor.fetchone()
 
-    cursor.execute("SELECT protein_name, `function` FROM protein WHERE gene_ID = %s", (gene_id,))
+    cursor.execute("SELECT protein_ID, protein_name, `function` FROM protein WHERE gene_ID = %s", (gene_id,))
     proteins = cursor.fetchall()
-
-    cursor.execute("""
-        SELECT s.species_name, s.scientific_name
-        FROM species_genes sg
-        JOIN species s ON sg.species_ID = s.species_ID
-        WHERE sg.gene_ID = %s
-    """, (gene_id,))
-    species = cursor.fetchall()
 
     cursor.execute("""
         SELECT DISTINCT d.disease_ID, d.disease_name
@@ -61,33 +53,34 @@ def gene_detail(gene_id):
         JOIN mutation_diseases md ON m.mutation_ID = md.mutation_ID
         JOIN diseases d ON md.disease_ID = d.disease_ID
         WHERE m.gene_ID = %s
+        ORDER BY d.disease_name LIMIT 20
     """, (gene_id,))
     diseases = cursor.fetchall()
 
-    cursor.execute("SELECT Variant_Name, Clinical_Significance, Variation_ID FROM clinvar_variants WHERE Gene_ID = %s LIMIT 20", (gene_id,))
+    cursor.execute("SELECT mutation_name, effect, mutation_ID FROM mutations WHERE gene_ID = %s LIMIT 20", (gene_id,))
     clinvar = cursor.fetchall()
 
     cursor.execute("""
-        SELECT Drug_Name, Interaction_Type, Interaction_Score, Approved, Drug_Concept_ID
+        SELECT drug_name, interaction_type, interaction_score, approved
         FROM dgidb_interactions WHERE Gene_ID = %s
-        ORDER BY Interaction_Score DESC
+        ORDER BY interaction_score DESC
     """, (gene_id,))
     drugs = cursor.fetchall()
 
     cursor.execute("""
-        SELECT Clinical_Significance, COUNT(*)
-        FROM clinvar_variants
-        WHERE Gene_ID = %s
-          AND Clinical_Significance IN ('Pathogenic', 'Likely pathogenic',
+        SELECT effect, COUNT(*)
+        FROM mutations
+        WHERE gene_id = %s
+          AND effect IN ('Pathogenic', 'Likely pathogenic',
               'Uncertain significance', 'Likely benign', 'Benign',
               'Conflicting classifications of pathogenicity')
-        GROUP BY Clinical_Significance
+        GROUP BY effect
         ORDER BY COUNT(*) DESC
     """, (gene_id,))
     gene_clinvar_stats = cursor.fetchall()
 
     return render_template("gene_detail.html", gene=gene, proteins=proteins,
-                           species=species, diseases=diseases, clinvar=clinvar, drugs=drugs, gene_clinvar_stats = gene_clinvar_stats)
+                            diseases=diseases, clinvar=clinvar, drugs=drugs, gene_clinvar_stats = gene_clinvar_stats)
 
 @app.route("/diseases")
 def diseases():
@@ -103,7 +96,7 @@ def disease_detail(disease_id):
     cursor.execute("SELECT * FROM diseases WHERE disease_ID = %s", (disease_id,))
     disease = cursor.fetchone()
     cursor.execute("""
-        SELECT g.gene_name, m.mutation_type, m.position, m.effect, g.gene_ID
+        SELECT g.gene_symbol, m.mutation_type, m.position, m.effect, g.gene_ID
         FROM mutation_diseases md
         JOIN mutations m ON md.mutation_ID = m.mutation_ID
         JOIN genes g ON m.gene_ID = g.gene_ID
