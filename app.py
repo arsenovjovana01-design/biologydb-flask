@@ -93,7 +93,7 @@ def gene_detail(gene_id):
 def diseases():
     q = request.args.get("q", "")
     cursor = mysql.connect().cursor()
-    cursor.execute("SELECT * FROM diseases WHERE disease_name LIKE %s", ("%" + q + "%",))
+    cursor.execute("SELECT * FROM diseases WHERE disease_name LIKE %s ORDER BY disease_name LIMIT 100", ("%" + q + "%",))
     rows = cursor.fetchall()
     return render_template("diseases.html", q=q, rows=rows)   
 

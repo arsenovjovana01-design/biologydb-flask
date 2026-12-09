@@ -11,18 +11,19 @@
     <p class="text-muted">No diseases found for "{{ q }}". Try another name.</p>
 {% else %}
     <p>{{rows|length}} diseases found.</p>
+    {% if rows|length == 100 %}
+    <p class="text-muted">Showing the first 100 diseases. Use the search to find a specific one.</p>
+    {% endif %}
     <table class="table table-striped">
         <thead>
             <tr>
                 <th>Name</th>
-                <th>Description</th>
             </tr>
         </thead>
         <tbody>
         {% for row in rows %}
             <tr>
                 <td><a href="{{ url_for('disease_by_name', disease_name=row[1]) }}">{{ row[1] }}</a></td>
-                <td>{{ row[2] }}</td>
             </tr>
         {% endfor %}
         </tbody>
