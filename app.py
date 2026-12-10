@@ -126,6 +126,9 @@ def disease_detail(disease_id):
     page = request.args.get("page", 1, type=int)
     offset = (page - 1) * 20
 
+    drug_page = request.args.get("drug_page", 1, type=int)
+    drug_offset = (drug_page - 1) * 20
+
     cursor.execute("SELECT * FROM diseases WHERE disease_ID = %s", (disease_id,))
     disease = cursor.fetchone()
 
@@ -140,18 +143,42 @@ def disease_detail(disease_id):
     mutations = cursor.fetchall()
 
     cursor.execute("""
-        SELECT t.treatment_name, t.treatment_type
+        SELECT t.treatment_name, t.treatment_type, t.chembl_ID
         FROM disease_treatments dt
         JOIN treatments t ON dt.treatment_ID = t.treatment_ID
         WHERE dt.disease_ID = %s
+        ORDER BY t.treatment_name
         """, (disease_id,))
     treatments = cursor.fetchall()
 
-    cursor.execute("SELECT COUNT(*) FROM mutation_diseases WHERE disease_ID = %s", (disease_id,))   # NEW
+        cursor.execute("""
+        SELECT COUNT(DISTINCT dg.drug_name, g.gene_symbol)
+        FROM mutation_diseases md
+        JOIN mutations m ON md.mutation_ID = m.mutation_ID
+        JOIN genes g ON m.gene_ID = g.gene_ID
+        JOIN dgidb_interactions dg ON g.gene_ID = dg.gene_ID
+        WHERE md.disease_ID = %s
+        """, (disease_id,))
+    n_drugs = cursor.fetchone()[0]
+    drug_pages = (n_drugs + 19) // 20
+
+    cursor.execute("""
+        SELECT DISTINCT dg.drug_name, g.gene_symbol, dg.approved
+        FROM mutation_diseases md
+        JOIN mutations m ON md.mutation_ID = m.mutation_ID
+        JOIN genes g ON m.gene_ID = g.gene_ID
+        JOIN dgidb_interactions dg ON g.gene_ID = dg.gene_ID
+        WHERE md.disease_ID = %s
+        ORDER BY dg.approved DESC, dg.drug_name
+        LIMIT 20 OFFSET
+        """, (disease_id, offset))
+    drugs = cursor.fetchall()
+
+    cursor.execute("SELECT COUNT(*) FROM mutation_diseases WHERE disease_ID = %s", (disease_id,))   
     n_mutations = cursor.fetchone()[0]
     pages = (n_mutations + 19) // 20
 
-    return render_template("disease_detail.html", disease=disease, mutations=mutations, treatments=treatments, page=page, pages=pages, n_mutations = n_mutations)
+    return render_template("disease_detail.html", disease=disease, mutations=mutations, treatments=treatments, page=page, pages=pages, n_mutations = n_mutations, drugs=drugs, drug_page = drug_page, drug_pages=drug_pages, n_drugs=n_drugs)
 
 @app.route("/statistics")
 def statistics():
