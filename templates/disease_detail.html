@@ -1,25 +1,26 @@
 {% extends "template.html" %}
 
 {% block content %}
-	<h1>{{ disease[1] }}</h1>
+<h1>{{ disease[1] }}</h1>
 
 <h2 class="mt-4" id="mutations">Mutations</h2>
-<p class="text-muted">{{ n_mutations }} variants linked to this disease, page {{ page }} of {{ pages }}.</p>
+<p class="text-muted">{{ n_mutations }} variants linked to this disease{% if pages > 1 %}, page {{ page }} of {{ pages }}{% endif %}.</p>
 <table class="table table-striped">
   <thead>
     <tr><th>Gene</th><th>Type</th><th>Position</th><th>Effect</th></tr>
   </thead>
   <tbody>
   {% for m in mutations %}
-   <tr>
-  <td><a href="{{ url_for('gene_by_symbol', gene_symbol=m[0]) }}">{{ m[0] }}</a></td>
-  <td>{{ m[1] }}</td>
-  <td>{{ m[2] }}</td>
-  <td>{{ m[3] }}</td>
-</tr>
+    <tr>
+      <td><a href="{{ url_for('gene_by_symbol', gene_symbol=m[0]) }}">{{ m[0] }}</a></td>
+      <td>{{ m[1] }}</td>
+      <td>{{ m[2] }}</td>
+      <td>{{ m[3] }}</td>
+    </tr>
   {% endfor %}
   </tbody>
 </table>
+{% if pages > 1 %}
 <p>
   {% if page > 1 %}
     <a href="?page={{ page - 1 }}&drug_page={{ drug_page }}#mutations">‹ Previous</a>
@@ -29,10 +30,12 @@
     <a href="?page={{ page + 1 }}&drug_page={{ drug_page }}#mutations">Next ›</a>
   {% endif %}
 </p>
+{% endif %}
 
 <h2 class="mt-4">Treatments for this disease (ChEMBL)</h2>
 <p class="text-muted">Drugs that are approved or tested in clinical trials for this disease (drug indications from ChEMBL).</p>
 {% if treatments %}
+<p class="text-muted">{{ treatments|length }} treatments.</p>
 <table class="table table-striped">
     <thead><tr><th>Treatment</th><th>Type</th></tr></thead>
     <tbody>
@@ -50,8 +53,8 @@
 
 <h2 class="mt-4" id="drugs">Drugs targeting associated genes (DGIdb)</h2>
 <p class="text-muted">Drugs that act on genes mutated in this disease. They were not necessarily developed for this disease, but target one of its genes.</p>
-<p class="text-muted">{{ n_drugs }} drug–gene pairs, page {{ drug_page }} of {{ drug_pages }}.</p>
 {% if drugs %}
+<p class="text-muted">{{ n_drugs }} drug–gene pairs{% if drug_pages > 1 %}, page {{ drug_page }} of {{ drug_pages }}{% endif %}.</p>
 <table class="table table-striped">
     <thead><tr><th>Drug</th><th>Gene</th><th>Approved</th></tr></thead>
     <tbody>
@@ -64,9 +67,7 @@
     {% endfor %}
     </tbody>
 </table>
-{% else %}
-<p class="text-muted">No DGIdb drug interactions for the genes of this disease.</p>
-{% endif %}
+{% if drug_pages > 1 %}
 <p>
   {% if drug_page > 1 %}
     <a href="?page={{ page }}&drug_page={{ drug_page - 1 }}#drugs">‹ Previous</a>
@@ -76,5 +77,9 @@
     <a href="?page={{ page }}&drug_page={{ drug_page + 1 }}#drugs">Next ›</a>
   {% endif %}
 </p>
+{% endif %}
+{% else %}
+<p class="text-muted">No DGIdb drug interactions for the genes of this disease.</p>
+{% endif %}
 
 {% endblock %}
