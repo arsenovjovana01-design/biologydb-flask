@@ -44,6 +44,9 @@ def gene_detail(gene_id):
     page = request.args.get("page", 1, type=int)
     offset = (page - 1) * 20
 
+    drug_page = request.args.get("drug_page", 1, type=int)
+    drug_offset = (drug_page - 1) * 20
+
     cursor.execute("SELECT * FROM genes WHERE gene_ID = %s", (gene_id,))
     gene = cursor.fetchone()
 
@@ -56,7 +59,7 @@ def gene_detail(gene_id):
         JOIN mutation_diseases md ON m.mutation_ID = md.mutation_ID
         JOIN diseases d ON md.disease_ID = d.disease_ID
         WHERE m.gene_ID = %s
-        ORDER BY d.disease_name LIMIT 20
+        ORDER BY d.disease_name
     """, (gene_id,))
     diseases = cursor.fetchall()
 
@@ -85,12 +88,13 @@ def gene_detail(gene_id):
         SELECT drug_name, interaction_type, interaction_score, approved
         FROM dgidb_interactions WHERE gene_ID = %s
         ORDER BY interaction_score DESC
-        LIMIT 20
-    """, (gene_id,))
+        LIMIT 20 OFFSET %s
+    """, (gene_id, offset))
     drugs = cursor.fetchall()
 
     cursor.execute("SELECT COUNT(*) FROM dgidb_interactions WHERE gene_ID = %s", (gene_id,))
     n_drugs = cursor.fetchone()[0]
+    drug_pages = (n_drugs + 19) // 20
 
     cursor.execute("""
         SELECT effect, COUNT(*)
@@ -108,7 +112,7 @@ def gene_detail(gene_id):
                            diseases=diseases, clinvar=clinvar, drugs=drugs,
                            gene_clinvar_stats=gene_clinvar_stats,
                            page=page, pages=pages, n_mutations=n_mutations,
-                           n_diseases=n_diseases, n_drugs=n_drugs)
+                           n_diseases=n_diseases, n_drugs=n_drugs, drug_page=drug_page, drug_pages=drug_pages)
 
 @app.route("/diseases")
 def diseases():
@@ -151,7 +155,7 @@ def disease_detail(disease_id):
         """, (disease_id,))
     treatments = cursor.fetchall()
 
-        cursor.execute("""
+    cursor.execute("""
         SELECT COUNT(DISTINCT dg.drug_name, g.gene_symbol)
         FROM mutation_diseases md
         JOIN mutations m ON md.mutation_ID = m.mutation_ID
