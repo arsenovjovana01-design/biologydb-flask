@@ -120,7 +120,12 @@ def diseases():
 
 @app.route("/disease/<int:disease_id>")
 def disease_detail(disease_id):
+
     cursor = mysql.connect().cursor()
+
+    page = request.args.get("page", 1, type=int)
+    offset = (page - 1) * 20
+
     cursor.execute("SELECT * FROM diseases WHERE disease_ID = %s", (disease_id,))
     disease = cursor.fetchone()
 
@@ -130,8 +135,8 @@ def disease_detail(disease_id):
         JOIN mutations m ON md.mutation_ID = m.mutation_ID
         JOIN genes g ON m.gene_ID = g.gene_ID
         WHERE md.disease_ID = %s
-        LIMIT 100
-        """, (disease_id,))
+        LIMIT 20 OFFSET %s
+        """, (disease_id, offset))
     mutations = cursor.fetchall()
 
     cursor.execute("""
@@ -141,7 +146,12 @@ def disease_detail(disease_id):
         WHERE dt.disease_ID = %s
         """, (disease_id,))
     treatments = cursor.fetchall()
-    return render_template("disease_detail.html", disease=disease, mutations=mutations, treatments=treatments)
+
+    cursor.execute("SELECT COUNT(*) FROM mutation_diseases WHERE disease_ID = %s", (disease_id,))   # NEW
+    n_mutations = cursor.fetchone()[0]
+    pages = (n_mutations + 19) // 20
+
+    return render_template("disease_detail.html", disease=disease, mutations=mutations, treatments=treatments, page=page, pages=pages, n_mutations = n_mutations)
 
 @app.route("/statistics")
 def statistics():
