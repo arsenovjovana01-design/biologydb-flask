@@ -10,10 +10,7 @@
 {% if rows|length == 0 %}
     <p class="text-muted">No diseases found for "{{ q }}". Try another name.</p>
 {% else %}
-    <p>{{rows|length}} diseases found.</p>
-    {% if rows|length == 100 %}
-    <p class="text-muted">Showing the first 100 diseases. Use the search to find a specific one.</p>
-    {% endif %}
+    <p>{{ n_diseases }} diseases found{% if pages > 1 %}, page {{ page }} of {{ pages }}{% endif %}.</p>
     <table class="table table-striped">
         <thead>
             <tr>
@@ -28,6 +25,17 @@
         {% endfor %}
         </tbody>
     </table>
+    {% if pages > 1 %}
+    <p>
+      {% if page > 1 %}
+        <a href="?q={{ q|urlencode }}&page={{ page - 1 }}">‹ Previous</a>
+      {% endif %}
+      &nbsp; Page {{ page }} of {{ pages }} &nbsp;
+      {% if page < pages %}
+        <a href="?q={{ q|urlencode }}&page={{ page + 1 }}">Next ›</a>
+      {% endif %}
+    </p>
+    {% endif %}
 {% endif %}
 
 {% endblock %}

@@ -32,10 +32,18 @@ def home():
 @app.route("/genes")
 def genes():
     q = request.args.get("q", "")
+    page = request.args.get("page", 1, type=int)
+    offset = (page - 1) * 100
     cursor = mysql.connect().cursor()
-    cursor.execute("SELECT * FROM genes WHERE gene_symbol LIKE %s ORDER BY gene_symbol LIMIT 100", ("%" + q + "%",))
+
+    cursor.execute("SELECT COUNT(*) FROM genes WHERE gene_symbol LIKE %s", ("%" + q + "%",))
+    n_genes = cursor.fetchone()[0]
+    pages = (n_genes + 99) // 100
+
+    cursor.execute("SELECT * FROM genes WHERE gene_symbol LIKE %s ORDER BY gene_symbol LIMIT 100 OFFSET %s",
+                   ("%" + q + "%", offset))
     rows = cursor.fetchall()
-    return render_template("genes.html", q=q, rows=rows)
+    return render_template("genes.html", q=q, rows=rows, page=page, pages=pages, n_genes=n_genes)
 
 @app.route("/gene/<int:gene_id>")
 def gene_detail(gene_id):
@@ -117,10 +125,27 @@ def gene_detail(gene_id):
 @app.route("/diseases")
 def diseases():
     q = request.args.get("q", "")
+    page = request.args.get("page", 1, type=int)
+    offset = (page - 1) * 100
     cursor = mysql.connect().cursor()
-    cursor.execute("SELECT * FROM diseases WHERE disease_name LIKE %s ORDER BY disease_name LIMIT 100", ("%" + q + "%",))
+
+    cursor.execute("""
+        SELECT COUNT(*) FROM diseases
+        WHERE disease_name LIKE %s
+          AND disease_name NOT IN ('not provided', 'not specified', '-', 'See cases')
+    """, ("%" + q + "%",))
+    n_diseases = cursor.fetchone()[0]
+    pages = (n_diseases + 99) // 100
+
+    cursor.execute("""
+        SELECT * FROM diseases
+        WHERE disease_name LIKE %s
+          AND disease_name NOT IN ('not provided', 'not specified', '-', 'See cases')
+        ORDER BY disease_name
+        LIMIT 100 OFFSET %s
+    """, ("%" + q + "%", offset))
     rows = cursor.fetchall()
-    return render_template("diseases.html", q=q, rows=rows)
+    return render_template("diseases.html", q=q, rows=rows, page=page, pages=pages, n_diseases=n_diseases)
 
 @app.route("/disease/<int:disease_id>")
 def disease_detail(disease_id):
@@ -174,8 +199,8 @@ def disease_detail(disease_id):
         JOIN dgidb_interactions dg ON g.gene_ID = dg.gene_ID
         WHERE md.disease_ID = %s
         ORDER BY dg.approved DESC, dg.drug_name
-        LIMIT 20 OFFSET
-        """, (disease_id, offset))
+        LIMIT 20 OFFSET %s
+        """, (disease_id, drug_offset))
     drugs = cursor.fetchall()
 
     cursor.execute("SELECT COUNT(*) FROM mutation_diseases WHERE disease_ID = %s", (disease_id,))   

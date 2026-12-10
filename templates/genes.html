@@ -10,11 +10,7 @@
 {% if rows|length == 0 %}
     <p class="text-muted">No genes found for "{{ q }}". Try another name.</p>
 {% else %}
-    {% if rows|length == 100 %}
-        <p>Showing the first 100 genes. Use the search to narrow down.</p>
-    {% else %}
-        <p>{{rows|length}} genes found.</p>
-    {% endif %}
+    <p>{{ n_genes }} genes found, page {{ page }} of {{ pages }}.</p>
     <table class="table table-striped">
         <thead>
             <tr>
@@ -29,6 +25,15 @@
         {% endfor %}
         </tbody>
     </table>
+    <p>
+      {% if page > 1 %}
+        <a href="?q={{ q|urlencode }}&page={{ page - 1 }}">‹ Previous</a>
+      {% endif %}
+      &nbsp; Page {{ page }} of {{ pages }} &nbsp;
+      {% if page < pages %}
+        <a href="?q={{ q|urlencode }}&page={{ page + 1 }}">Next ›</a>
+      {% endif %}
+    </p>
 {% endif %}
 
-{% endblock %}           
+{% endblock %}       
