@@ -3,10 +3,6 @@
 {% block content %}
 	<h1>{{ disease[1] }}</h1>
 
-  {% if disease[2] %}
-	<p>{{ disease[2] }}</p>
-  {% endif %}
-
 <h2 class="mt-4">Mutations</h2>
 <table class="table table-striped">
   <thead>
@@ -15,7 +11,7 @@
   <tbody>
   {% for m in mutations %}
    <tr>
-  <td><a href="{{ url_for('gene_detail', gene_id=m[4]) }}">{{ m[0] }}</a></td>
+  <td><a href="{{ url_for('gene_by_symbol', gene_symbol=m[0]) }}">{{ m[0] }}</a></td>
   <td>{{ m[1] }}</td>
   <td>{{ m[2] }}</td>
   <td>{{ m[3] }}</td>
