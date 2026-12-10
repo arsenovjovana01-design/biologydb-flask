@@ -2,18 +2,27 @@
 {% block content %}
 <div style="max-width: 800px;">
   <h1>About BiologyDB</h1>
-  <p class="text-muted">A student project about genes, mutations and diseases.</p>
+  <p class="text-muted">A student project about human genes, mutations and diseases.</p>
 
   <h4 class="mt-4">About</h4>
-  <p>BiologyDB is a small web database about genes, their mutations and the diseases they are linked to. It was built as the final project for the course Databases – Full Stack Development at FHNW School of Life Sciences.</p>
+  <p>BiologyDB is a web database about human genes, their mutations, the diseases they are linked to and the drugs that target them. It was built as the final project for the course Databases – Full Stack Development at FHNW School of Life Sciences.</p>
 
   <h4 class="mt-4">Data sources</h4>
-  <p>The core data (genes, species, proteins, mutations, diseases and treatments) was collected and organised by me in a MySQL database. For human genes, the database also contains clinical variants from <a href="https://www.ncbi.nlm.nih.gov/clinvar/" target="_blank">ClinVar</a> (NCBI) and drug–gene interactions from <a href="https://www.dgidb.org/" target="_blank">DGIdb</a>.</p>
+  <p>All data comes from public databases (downloaded in December 2026). I filtered it with Python and imported it into my own MySQL database:</p>
+  <ul>
+    <li><a href="https://www.ncbi.nlm.nih.gov/clinvar/" target="_blank">ClinVar</a> (NCBI): human genes, genetic variants (GRCh38) and the diseases they are linked to.</li>
+    <li><a href="https://www.dgidb.org/" target="_blank">DGIdb</a>: drug–gene interactions.</li>
+    <li><a href="https://www.uniprot.org/" target="_blank">UniProt</a>: reviewed human proteins and their function.</li>
+    <li><a href="https://www.ebi.ac.uk/chembl/" target="_blank">ChEMBL</a>: drug indications, used as treatments for diseases.</li>
+  </ul>
 
   <h4 class="mt-4">Technology</h4>
   <p>Python Flask, MySQL, JavaScript, Bootstrap and Google Charts.</p>
 
   <h4 class="mt-4">Contact</h4>
-  <p>Jovana Arsenov · FHNW School of Life Sciences<br>Supervisor: Prof. Abdullah Kahraman</p>
+  <p>Jovana Arsenov · FHNW School of Life Sciences<br>
+     Supervisor: Prof. Abdullah Kahraman<br>
+     Email: <a href="mailto:jovana.arsenov@students.fhnw.ch">jovana.arsenov@students.fhnw.ch</a><br>
+     Source code: <a href="https://github.com/arsenovjovana01-design/biologydb-flask" target="_blank">GitHub repository</a></p>
 </div>
 {% endblock %}
