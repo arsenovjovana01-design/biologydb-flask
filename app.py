@@ -140,7 +140,7 @@ def diseases():
         LIMIT 100 OFFSET %s
     """, ("%" + q + "%", offset))
     rows = cursor.fetchall()
-    
+
     return render_template("diseases.html", q=q, rows=rows, page=page, pages=pages, n_diseases=n_diseases)
 
 @app.route("/disease/<int:disease_id>")
@@ -205,34 +205,47 @@ def disease_detail(disease_id):
 
     return render_template("disease_detail.html", disease=disease, mutations=mutations, treatments=treatments, page=page, pages=pages, n_mutations = n_mutations, drugs=drugs, drug_page = drug_page, drug_pages=drug_pages, n_drugs=n_drugs)
 
+stats_cache = None
+
 @app.route("/statistics")
 def statistics():
-    cursor = mysql.connect().cursor()
-    cursor.execute("""
-        SELECT Clinical_Significance, COUNT(*)
-        FROM clinvar_variants
-        WHERE Clinical_Significance IN ('Pathogenic', 'Likely pathogenic',
-              'Uncertain significance', 'Likely benign', 'Benign',
-              'Conflicting classifications of pathogenicity')
-        GROUP BY Clinical_Significance
-        ORDER BY COUNT(*) DESC
-        """)
-    clinvar_stats = cursor.fetchall()
+    global stats_cache
 
-    cursor.execute("""
-        SELECT g.gene_name, COUNT(*)
-        FROM clinvar_variants c
-        JOIN genes g ON c.Gene_ID = g.gene_ID
-        GROUP BY g.gene_name
-        ORDER BY COUNT(*) DESC
-        """)
-    gene_stats = cursor.fetchall()
+    if stats_cache is None:
+        cursor = mysql.connect().cursor()
+        cursor.execute("""
+            SELECT effect, COUNT(*)
+            FROM mutations
+            WHERE effect IN ('Pathogenic', 'Likely pathogenic',
+                  'Uncertain significance', 'Likely benign', 'Benign',
+                  'Conflicting classifications of pathogenicity')
+            GROUP BY effect
+            ORDER BY COUNT(*) DESC
+            """)
+        clinvar_stats = cursor.fetchall()
 
-    cursor.execute("""
-        SELECT IF(Approved = 1, 'Approved', 'Not approved'), COUNT(*)
-        FROM dgidb_interactions
-        GROUP BY Approved;""")
-    dgidb_stats = cursor.fetchall()
+        cursor.execute("""
+            SELECT g.gene_symbol, t.n
+            FROM (SELECT gene_ID, COUNT(*) AS n
+                  FROM mutations
+                  GROUP BY gene_ID
+                  ORDER BY n DESC
+                  LIMIT 10) AS t
+            JOIN genes g ON t.gene_ID = g.gene_ID
+            ORDER BY t.n DESC
+            """)
+        gene_stats = cursor.fetchall()
+
+        cursor.execute("""
+            SELECT IF(approved = 1, 'Approved', 'Not approved'), COUNT(*)
+            FROM dgidb_interactions
+            GROUP BY approved
+            """)
+        dgidb_stats = cursor.fetchall()
+
+        stats_cache = (clinvar_stats, gene_stats, dgidb_stats)
+
+    clinvar_stats, gene_stats, dgidb_stats = stats_cache
     return render_template("statistics.html", clinvar_stats=clinvar_stats, gene_stats=gene_stats, dgidb_stats=dgidb_stats)
 
 @app.route("/gene/<gene_symbol>")
