@@ -70,18 +70,20 @@
   	{% endif %}
 	</p>
 
-	<h2 class="mt-4">Drug interactions (DGIdb)</h2>
-	<p class="text-muted">Drugs that interact with this gene according to DGIdb. The score shows how well supported the interaction is.</p>
-	<p class="text-muted">{{ n_drugs }} drug interactions, page {{ drug_page }} of {{ drug_pages }} (highest score first).</p>
-	<table class="table table-striped">
-		<thead><tr><th>Drug</th><th>Interaction</th><th>Score</th><th>Approved</th></tr></thead>
-		<tbody>
-		{% for x in drugs %}
-			<tr><td><a href="https://dgidb.org/results?searchType=drug&searchTerms={{ x[0]|urlencode }}" target="_blank">{{ x[0] }}</a></td><td>{{ x[1] or '–' }}</td><td>{{ x[2]|round(2) }}</td><td>{{ "Yes" if x[3] else "No" }}</td></tr>
-		{% endfor %}
-		</tbody>
-	</table>
-	<p>
+<h2 class="mt-4" id="drugs">Drug interactions (DGIdb)</h2>
+<p class="text-muted">Drugs that interact with this gene according to DGIdb. The score shows how well supported the interaction is.</p>
+{% if drugs %}
+<p class="text-muted">{{ n_drugs }} drug interactions{% if drug_pages > 1 %}, page {{ drug_page }} of {{ drug_pages }}{% endif %} (highest score first).</p>
+<table class="table table-striped">
+    <thead><tr><th>Drug</th><th>Interaction</th><th>Score</th><th>Approved</th></tr></thead>
+    <tbody>
+    {% for x in drugs %}
+        <tr><td><a href="https://dgidb.org/results?searchType=drug&searchTerms={{ x[0]|urlencode }}" target="_blank">{{ x[0] }}</a></td><td>{{ x[1] or '–' }}</td><td>{{ x[2]|round(2) }}</td><td>{{ "Yes" if x[3] else "No" }}</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% if drug_pages > 1 %}
+<p>
   {% if drug_page > 1 %}
     <a href="?page={{ page }}&drug_page={{ drug_page - 1 }}#drugs">‹ Previous</a>
   {% endif %}
@@ -90,10 +92,14 @@
     <a href="?page={{ page }}&drug_page={{ drug_page + 1 }}#drugs">Next ›</a>
   {% endif %}
 </p>
+{% endif %}
+{% else %}
+<p class="text-muted">No DGIdb drug interactions for this gene.</p>
+{% endif %}
 
-	<h2 class="h4 mt-4">ClinVar variants by clinical significance</h2>
-	<p class="text-muted">Distribution of the ClinVar variants of {{ gene[1] }} by clinical significance.</p>
-	<div id="gene_clinvar_chart" style="width: 100%; height: 350px;"></div>
+<h2 class="h4 mt-4">ClinVar variants by clinical significance</h2>
+<p class="text-muted">Distribution of the ClinVar variants of {{ gene[1] }} by clinical significance.</p>
+<div id="gene_clinvar_chart" style="width: 100%; height: 350px;"></div>
 
 <script src="https://www.gstatic.com/charts/loader.js"></script>
 	<script>
