@@ -129,22 +129,18 @@ def diseases():
     offset = (page - 1) * 100
     cursor = mysql.connect().cursor()
 
-    cursor.execute("""
-        SELECT COUNT(*) FROM diseases
-        WHERE disease_name LIKE %s
-          AND disease_name NOT IN ('not provided', 'not specified', '-', 'See cases')
-    """, ("%" + q + "%",))
+    cursor.execute("SELECT COUNT(*) FROM diseases WHERE disease_name LIKE %s", ("%" + q + "%",))
     n_diseases = cursor.fetchone()[0]
     pages = (n_diseases + 99) // 100
 
     cursor.execute("""
         SELECT * FROM diseases
         WHERE disease_name LIKE %s
-          AND disease_name NOT IN ('not provided', 'not specified', '-', 'See cases')
         ORDER BY disease_name
         LIMIT 100 OFFSET %s
     """, ("%" + q + "%", offset))
     rows = cursor.fetchall()
+    
     return render_template("diseases.html", q=q, rows=rows, page=page, pages=pages, n_diseases=n_diseases)
 
 @app.route("/disease/<int:disease_id>")
