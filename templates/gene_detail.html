@@ -19,7 +19,7 @@
 
 	<h2 class="mt-4">Associated diseases</h2>
 	{% if n_diseases > 20 %}
-    <p class="text-muted">Showing the first 20 of {{ n_diseases }} diseases.</p>
+    <p class="text-muted">{{ n_diseases }} diseases linked to variants in this gene.</p>
 	{% else %}
     <p class="text-muted">{{ n_diseases }} diseases.</p>
 	{% endif %}
@@ -62,21 +62,17 @@
 	</table>
 	<p>
  	{% if page > 1 %}
-    <a href="?page={{ page - 1 }}#mutations">‹ Previous</a>
+    <a href="?page={{ page - 1 }}&drug_page={{ drug_page }}#mutations">‹ Previous</a>
   	{% endif %}
   	&nbsp; Page {{ page }} of {{ pages }} &nbsp;
   	{% if page < pages %}
-    <a href="?page={{ page + 1 }}#mutations">Next ›</a>
+    <a href="?page={{ page + 1 }}&drug_page={{ drug_page }}#mutations">Next ›</a>
   	{% endif %}
 	</p>
 
 	<h2 class="mt-4">Drug interactions (DGIdb)</h2>
 	<p class="text-muted">Drugs that interact with this gene according to DGIdb. The score shows how well supported the interaction is.</p>
-	{% if n_drugs > 20 %}
-    <p class="text-muted">Showing the top 20 of {{ n_drugs }} drug interactions (highest score first).</p>
-	{% else %}
-    <p class="text-muted">{{ n_drugs }} drug interactions.</p>
-	{% endif %}
+	<p class="text-muted">{{ n_drugs }} drug interactions, page {{ drug_page }} of {{ drug_pages }} (highest score first).</p>
 	<table class="table table-striped">
 		<thead><tr><th>Drug</th><th>Interaction</th><th>Score</th><th>Approved</th></tr></thead>
 		<tbody>
@@ -85,6 +81,15 @@
 		{% endfor %}
 		</tbody>
 	</table>
+	<p>
+  {% if drug_page > 1 %}
+    <a href="?page={{ page }}&drug_page={{ drug_page - 1 }}#drugs">‹ Previous</a>
+  {% endif %}
+  &nbsp; Page {{ drug_page }} of {{ drug_pages }} &nbsp;
+  {% if drug_page < drug_pages %}
+    <a href="?page={{ page }}&drug_page={{ drug_page + 1 }}#drugs">Next ›</a>
+  {% endif %}
+</p>
 
 	<h2 class="h4 mt-4">ClinVar variants by clinical significance</h2>
 	<p class="text-muted">Distribution of the ClinVar variants of {{ gene[1] }} by clinical significance.</p>
