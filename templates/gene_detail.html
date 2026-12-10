@@ -32,12 +32,33 @@
 	<h2 class="mt-4" id="mutations">ClinVar variants</h2>
 	<p class="text-muted">{{ n_mutations }} variants in ClinVar, page {{ page }} of {{ pages }}.</p>
 	<table class="table table-striped">
-		<thead><tr><th>Variant</th><th>Clinical significance</th></tr></thead>
+		<thead><tr><th>Transcript</th><th>cDNA change</th><th>Protein change</th><th>Clinical significance</th></tr></thead>
 		<tbody>
-		{% for c in clinvar %}
-			<tr><td><a href="https://www.ncbi.nlm.nih.gov/clinvar/variation/{{ c[2] }}/" target="_blank">{{ c[0] }}</a></td><td>{{ c[1] }}</td></tr>
-		{% endfor %}
-		</tbody>
+	{% for c in clinvar %}
+    {% if ':c.' in c[0] %}
+        {% set parts = c[0].split(':') %}
+        {% set change = parts[1].split(' (') %}
+        {% set transcript = parts[0] %}
+        {% set cdna = change[0] %}
+        {% if change|length > 1 %}
+            {% set protein = change[1].replace(')', '') %}
+        {% else %}
+            {% set protein = '–' %}
+        {% endif %}
+    {% else %}
+        {% set transcript = c[0] %}
+        {% set cdna = '–' %}
+        {% set protein = '–' %}
+    {% endif %}
+    <tr>
+        <td>{{ transcript }}</td>
+        <td>{{ cdna }}</td>
+        <td>{{ protein }}</td>
+        <td>{{ c[1] }}</td>
+        <td><a href="https://www.ncbi.nlm.nih.gov/clinvar/variation/{{ c[2] }}/" target="_blank">View</a></td>
+    </tr>
+	{% endfor %}
+	</tbody>
 	</table>
 	<p>
  	{% if page > 1 %}
