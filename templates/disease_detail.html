@@ -2,6 +2,9 @@
 
 {% block content %}
 <h1>{{ disease[1] }}</h1>
+<p>
+  <a href="https://www.ncbi.nlm.nih.gov/clinvar/?term=%22{{ disease[1]|urlencode }}%22" target="_blank">View in ClinVar</a>
+</p>
 
 <h2 class="mt-4" id="mutations">Mutations</h2>
 <p class="text-muted">{{ n_mutations }} variants linked to this disease{% if pages > 1 %}, page {{ page }} of {{ pages }}{% endif %}.</p>
