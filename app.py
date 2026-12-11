@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, abort
+from flask import Flask, render_template, request, abort, jsonify
 from flaskext.mysql import MySQL
 import yaml
 
@@ -271,6 +271,33 @@ def disease_by_name(disease_name):
     if result is None:
         abort(404)
     return disease_detail(result[0])
+
+@app.route("/api/gene/<gene_symbol>")
+def api_gene(gene_symbol):
+    cursor = mysql.connect().cursor()
+    cursor.execute("SELECT gene_ID, gene_symbol FROM genes WHERE gene_symbol = %s", (gene_symbol,))
+    gene = cursor.fetchone()
+    if gene is None:
+        return jsonify({"error": "Gene not found"}), 404
+
+    cursor.execute("SELECT COUNT(*) FROM mutations WHERE gene_ID = %s", (gene[0],))
+    n_mutations = cursor.fetchone()[0]
+
+    cursor.execute("SELECT COUNT(*) FROM dgidb_interactions WHERE gene_ID = %s", (gene[0],))
+    n_drugs = cursor.fetchone()[0]
+
+    cursor.execute("SELECT protein_ID, protein_name FROM protein WHERE gene_ID = %s", (gene[0],))
+    proteins = []
+    for p in cursor.fetchall():
+        proteins.append({"uniprot_id": p[0], "name": p[1]})
+
+    return jsonify({
+        "gene_id": gene[0],
+        "gene_symbol": gene[1],
+        "proteins": proteins,
+        "clinvar_variants": n_mutations,
+        "drug_interactions": n_drugs
+    })
 
 @app.route("/help")
 def help_page():
