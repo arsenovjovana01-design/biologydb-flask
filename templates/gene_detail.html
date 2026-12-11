@@ -2,26 +2,31 @@
 
 {% block content %}
 	<h1>{{ gene[1] }}</h1>
-    <p>
-        <a href="https://www.ncbi.nlm.nih.gov/clinvar/?term={{ gene[1] }}[gene]" target="_blank">View in ClinVar</a> ·
-        <a href="https://dgidb.org/genes/{{ gene[1] }}" target="_blank">View in DGIdb</a>
-    </p>
+	<p>
+		<a href="https://www.ncbi.nlm.nih.gov/clinvar/?term={{ gene[1] }}[gene]" target="_blank">View in ClinVar</a> ·
+		<a href="https://dgidb.org/genes/{{ gene[1] }}" target="_blank">View in DGIdb</a>
+		{% if proteins %} · <a href="https://www.uniprot.org/uniprotkb/{{ proteins[0][0] }}/entry" target="_blank">View in UniProt</a>{% endif %}
+	</p>
 
 	<h2 class="mt-4">Protein</h2>
+	{% if proteins %}
 	<table class="table table-striped">
-		<thead><tr><th>UniProt ID</th><th>Protein</th><th>Function</th></tr></thead>
+		<thead><tr><th style="white-space: nowrap;">UniProt ID</th><th>Protein</th><th>Function</th></tr></thead>
 		<tbody>
 		{% for p in proteins %}
-			<tr><td><a href="https://www.uniprot.org/uniprotkb/{{ p[0] }}/entry" target="_blank">{{ p[0] }}</a></td><td>{{ p[1] }}</td><td>{{ p[2] | truncate(300) }}</td></tr>
+			<tr><td><a href="https://www.uniprot.org/uniprotkb/{{ p[0] }}/entry" target="_blank">{{ p[0] }}</a></td><td>{{ p[1] }}</td><td>{{ (p[2] or '') | truncate(300) }}</td></tr>
 		{% endfor %}
 		</tbody>
 	</table>
+	{% else %}
+	<p class="text-muted">No reviewed UniProt protein for this gene (it may be a non-coding RNA gene).</p>
+	{% endif %}
 
 	<h2 class="mt-4">Associated diseases</h2>
 	{% if n_diseases > 20 %}
-    <p class="text-muted">{{ n_diseases }} diseases linked to variants in this gene.</p>
+	<p class="text-muted">{{ n_diseases }} diseases linked to variants in this gene.</p>
 	{% else %}
-    <p class="text-muted">{{ n_diseases }} diseases.</p>
+	<p class="text-muted">{{ n_diseases }} diseases.</p>
 	{% endif %}
 	<ul>
 	{% for d in diseases %}
@@ -30,78 +35,81 @@
 	</ul>
 
 	<h2 class="mt-4" id="mutations">ClinVar variants</h2>
-	<p class="text-muted">{{ n_mutations }} variants in ClinVar, page {{ page }} of {{ pages }}.</p>
+	<p class="text-muted">{{ n_mutations }} variants in ClinVar{% if pages > 1 %}, page {{ page }} of {{ pages }}{% endif %}.</p>
 	<table class="table table-striped">
-		<thead><tr><th>Transcript</th><th>cDNA change</th><th>Protein change</th><th>Clinical significance</th></tr></thead>
+		<thead><tr><th>Transcript</th><th>Nucleotide change</th><th>Protein change</th><th>Clinical significance</th><th></th></tr></thead>
 		<tbody>
 	{% for c in clinvar %}
-    {% if ':c.' in c[0] %}
-        {% set parts = c[0].split(':') %}
-        {% set change = parts[1].split(' (') %}
-        {% set transcript = parts[0] %}
-        {% set cdna = change[0] %}
-        {% if change|length > 1 %}
-            {% set protein = change[1].replace(')', '') %}
-        {% else %}
-            {% set protein = '–' %}
-        {% endif %}
-    {% else %}
-        {% set transcript = c[0] %}
-        {% set cdna = '–' %}
-        {% set protein = '–' %}
-    {% endif %}
-    <tr>
-        <td>{{ transcript }}</td>
-        <td>{{ cdna }}</td>
-        <td>{{ protein }}</td>
-        <td>{{ c[1] }}</td>
-        <td><a href="https://www.ncbi.nlm.nih.gov/clinvar/variation/{{ c[2] }}/" target="_blank">View</a></td>
-    </tr>
+		{% if ':' in c[0] and 'GRCh' not in c[0] %}
+			{% set parts = c[0].split(':', 1) %}
+			{% set change = parts[1].split(' (') %}
+			{% set transcript = parts[0] %}
+			{% set cdna = change[0] %}
+			{% if change|length > 1 %}
+				{% set protein = change[1].replace(')', '') %}
+			{% else %}
+				{% set protein = '–' %}
+			{% endif %}
+		{% else %}
+			{% set transcript = c[0] %}
+			{% set cdna = '–' %}
+			{% set protein = '–' %}
+		{% endif %}
+		<tr>
+			<td>{{ transcript }}</td>
+			<td>{{ cdna }}</td>
+			<td>{{ protein }}</td>
+			<td>{{ c[1] }}</td>
+			<td><a href="https://www.ncbi.nlm.nih.gov/clinvar/variation/{{ c[2] }}/" target="_blank">View</a></td>
+		</tr>
 	{% endfor %}
-	</tbody>
+		</tbody>
 	</table>
+	{% if pages > 1 %}
 	<p>
- 	{% if page > 1 %}
-    <a href="?page={{ page - 1 }}&drug_page={{ drug_page }}#mutations">‹ Previous</a>
-  	{% endif %}
-  	&nbsp; Page {{ page }} of {{ pages }} &nbsp;
-  	{% if page < pages %}
-    <a href="?page={{ page + 1 }}&drug_page={{ drug_page }}#mutations">Next ›</a>
-  	{% endif %}
+		{% if page > 1 %}
+		<a href="?page={{ page - 1 }}&drug_page={{ drug_page }}#mutations">‹ Previous</a>
+		{% endif %}
+		&nbsp; Page {{ page }} of {{ pages }} &nbsp;
+		{% if page < pages %}
+		<a href="?page={{ page + 1 }}&drug_page={{ drug_page }}#mutations">Next ›</a>
+		{% endif %}
 	</p>
+	{% endif %}
 
-<h2 class="mt-4" id="drugs">Drug interactions (DGIdb)</h2>
-<p class="text-muted">Drugs that interact with this gene according to DGIdb. The score shows how well supported the interaction is.</p>
-{% if drugs %}
-<p class="text-muted">{{ n_drugs }} drug interactions{% if drug_pages > 1 %}, page {{ drug_page }} of {{ drug_pages }}{% endif %} (highest score first).</p>
-<table class="table table-striped">
-    <thead><tr><th>Drug</th><th>Interaction</th><th>Score</th><th>Approved</th></tr></thead>
-    <tbody>
-    {% for x in drugs %}
-        <tr><td><a href="https://dgidb.org/results?searchType=drug&searchTerms={{ x[0]|urlencode }}" target="_blank">{{ x[0] }}</a></td><td>{{ x[1] or '–' }}</td><td>{{ x[2]|round(2) }}</td><td>{{ "Yes" if x[3] else "No" }}</td></tr>
-    {% endfor %}
-    </tbody>
-</table>
-{% if drug_pages > 1 %}
-<p>
-  {% if drug_page > 1 %}
-    <a href="?page={{ page }}&drug_page={{ drug_page - 1 }}#drugs">‹ Previous</a>
-  {% endif %}
-  &nbsp; Page {{ drug_page }} of {{ drug_pages }} &nbsp;
-  {% if drug_page < drug_pages %}
-    <a href="?page={{ page }}&drug_page={{ drug_page + 1 }}#drugs">Next ›</a>
-  {% endif %}
-</p>
-{% endif %}
-{% else %}
-<p class="text-muted">No DGIdb drug interactions for this gene.</p>
-{% endif %}
+	<h2 class="mt-4" id="drugs">Drug interactions (DGIdb)</h2>
+	<p class="text-muted">Drugs that interact with this gene according to DGIdb. The score shows how well supported the interaction is.</p>
+	{% if drugs %}
+	<p class="text-muted">{{ n_drugs }} drug interactions{% if drug_pages > 1 %}, page {{ drug_page }} of {{ drug_pages }}{% endif %} (highest score first).</p>
+	<table class="table table-striped">
+		<thead><tr><th>Drug</th><th>Interaction</th><th>Score</th><th>Approved</th></tr></thead>
+		<tbody>
+		{% for x in drugs %}
+			<tr><td><a href="https://dgidb.org/results?searchType=drug&searchTerms={{ x[0]|urlencode }}" target="_blank">{{ x[0] }}</a></td><td>{{ x[1] or '–' }}</td><td>{{ x[2]|round(2) }}</td><td>{{ "Yes" if x[3] else "No" }}</td></tr>
+		{% endfor %}
+		</tbody>
+	</table>
+	{% if drug_pages > 1 %}
+	<p>
+		{% if drug_page > 1 %}
+		<a href="?page={{ page }}&drug_page={{ drug_page - 1 }}#drugs">‹ Previous</a>
+		{% endif %}
+		&nbsp; Page {{ drug_page }} of {{ drug_pages }} &nbsp;
+		{% if drug_page < drug_pages %}
+		<a href="?page={{ page }}&drug_page={{ drug_page + 1 }}#drugs">Next ›</a>
+		{% endif %}
+	</p>
+	{% endif %}
+	{% else %}
+	<p class="text-muted">No DGIdb drug interactions for this gene.</p>
+	{% endif %}
 
-<h2 class="h4 mt-4">ClinVar variants by clinical significance</h2>
-<p class="text-muted">Distribution of the ClinVar variants of {{ gene[1] }} by clinical significance.</p>
-<div id="gene_clinvar_chart" style="width: 100%; height: 350px;"></div>
+	<h2 class="h4 mt-4">ClinVar variants by clinical significance</h2>
+	{% if gene_clinvar_stats %}
+	<p class="text-muted">Distribution of the ClinVar variants of {{ gene[1] }} by clinical significance.</p>
+	<div id="gene_clinvar_chart" style="width: 100%; height: 350px;"></div>
 
-<script src="https://www.gstatic.com/charts/loader.js"></script>
+	<script src="https://www.gstatic.com/charts/loader.js"></script>
 	<script>
 		google.charts.load('current', {packages: ['corechart']});
 		google.charts.setOnLoadCallback(drawChart);
@@ -119,5 +127,9 @@
 			chart.draw(data, options);
 		}
 	</script>
+	{% else %}
+	<p class="text-muted">No classified ClinVar variants to show in a chart for this gene.</p>
+	{% endif %}
 
 {% endblock %}
+
