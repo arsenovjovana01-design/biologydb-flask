@@ -27,7 +27,13 @@ def home():
     cursor.execute("SELECT COUNT(*) FROM dgidb_interactions")
     n_dgidb = cursor.fetchone()[0]
 
-    return render_template("home.html", anzahl=anzahl, n_diseases=n_diseases, n_mutations=n_mutations, n_dgidb=n_dgidb)
+    cursor.execute("SELECT COUNT(*) FROM treatments")
+    n_treatments = cursor.fetchone()[0]
+
+    cursor.execute("SELECT COUNT(*) FROM protein")
+    n_proteins = cursor.fetchone()[0]
+
+    return render_template("home.html", anzahl=anzahl, n_diseases=n_diseases, n_mutations=n_mutations, n_dgidb=n_dgidb, n_treatments=n_treatments, n_proteins=n_proteins)
 
 @app.route("/genes")
 def genes():
